@@ -46,6 +46,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -516,13 +517,15 @@ private fun ExtractImageFromVideoPopup(
                     }
 
                     Slider(
-                        value = frameIndex.toFloat(),
-                        valueRange = 0f..lastFrameIndex.toFloat(),
+                        state = rememberSliderState(
+                            value = frameIndex.toFloat(),
+                            trackRange = 0f..lastFrameIndex.toFloat()
+                        ),
                         onValueChange = { frameIndex = it.roundToInt() },
                         modifier = Modifier
                             .padding(horizontal = 8.dp)
                             .clip(MaterialTheme.shapes.small)
-                            .background(Color(0f, 0f, 0f, 0.25f))
+                            .background(Color(0f, 0f, 0f, 0.25f)),
                     )
                 }
             }

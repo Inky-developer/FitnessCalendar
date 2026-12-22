@@ -32,7 +32,11 @@ kotlin {
 
 android {
     namespace = "com.inky.fitnesscalendar"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     androidResources {
         @Suppress("UnstableApiUsage")
@@ -186,7 +190,6 @@ dependencies {
     implementation(libs.androidx.emoji2.emojipicker)
     implementation(libs.androidx.documentfile)
     implementation(libs.maplibre.compose)
-    runtimeOnly(libs.maplibre.compose.vulkan)
 
     ksp(libs.hilt.android.compiler)
     ksp(libs.androidx.room.compiler)

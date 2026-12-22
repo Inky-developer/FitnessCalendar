@@ -16,7 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.inky.fitnesscalendar.R
 import com.inky.fitnesscalendar.data.gpx.TrackSvg
@@ -26,24 +25,26 @@ import com.inky.fitnesscalendar.ui.util.SharedContentKey
 import com.inky.fitnesscalendar.ui.util.sharedElement
 import com.inky.fitnesscalendar.ui.util.skipToLookaheadSize
 import org.maplibre.compose.camera.CameraFit
-import org.maplibre.compose.expressions.dsl.const
-import org.maplibre.compose.expressions.dsl.image
+import org.maplibre.compose.camera.DpPadding
+import org.maplibre.compose.expression.dsl.const
+import org.maplibre.compose.expression.dsl.image
+import org.maplibre.compose.expression.dsl.offset
 import org.maplibre.compose.interaction.ClickResult
+import org.maplibre.compose.interaction.GestureOptions
 import org.maplibre.compose.interaction.MapInteractions
-import org.maplibre.compose.layers.BackgroundLayer
-import org.maplibre.compose.layers.LineLayer
-import org.maplibre.compose.layers.SymbolLayer
+import org.maplibre.compose.layer.BackgroundLayer
+import org.maplibre.compose.layer.LineLayer
+import org.maplibre.compose.layer.SymbolLayer
 import org.maplibre.compose.map.LocalMapState
 import org.maplibre.compose.map.MaplibreMap
 import org.maplibre.compose.map.rememberMapState
-import org.maplibre.compose.overlay.DisappearingCompassButton
-import org.maplibre.compose.overlay.DisappearingScaleBar
+import org.maplibre.compose.overlay.BasicDisappearingCompassButton
+import org.maplibre.compose.overlay.BasicDisappearingScaleBar
 import org.maplibre.compose.overlay.LocalViewportInsets
 import org.maplibre.compose.overlay.MapOverlay
-import org.maplibre.compose.sources.GeoJsonData
-import org.maplibre.compose.sources.rememberGeoJsonSource
+import org.maplibre.compose.source.GeoJsonData
+import org.maplibre.compose.source.rememberGeoJsonSource
 import org.maplibre.compose.style.BaseStyle
-import org.maplibre.compose.util.DpPadding
 import org.maplibre.spatialk.geojson.Feature
 import org.maplibre.spatialk.geojson.LineString
 import org.maplibre.spatialk.geojson.Point
@@ -79,63 +80,55 @@ fun Map(
     val baseStyle = uri?.let { BaseStyle.Uri(it) } ?: BaseStyle.Empty
     val mapState = rememberMapState(baseStyle = baseStyle) {
         if (uri == null) {
-            BackgroundLayer(
-                id = "background",
-                color = const(MaterialTheme.colorScheme.primary)
-            )
+            val backgroundColor = MaterialTheme.colorScheme.primary
+            BackgroundLayer(id = "background") {
+                color = const(backgroundColor)
+            }
         }
 
         val lineSource = rememberGeoJsonSource(GeoJsonData.Features(lineFeature))
-        LineLayer(
-            id = "track-path",
-            source = lineSource,
-            color = const(Color.Blue),
+        LineLayer(id = "track-path", source = lineSource) {
+            color = const(Color.Blue)
             width = const(4.dp)
-        )
+        }
 
         val locationIcon = image(painterResource(Icons.Location.resourceId), drawAsSdf = true)
         // This hardcoded offset has the purpose of putting the tip of the pin on the coordinate,
         // instead of its center
-        val locationIconOffset = const(DpOffset(0.dp, (-12).dp))
+        val locationIconOffset = offset(0.dp, (-12).dp)
 
         val startSource = rememberGeoJsonSource(GeoJsonData.Features(startPoint))
-        SymbolLayer(
-            id = "start-point",
-            source = startSource,
-            iconImage = locationIcon,
-            iconOffset = locationIconOffset,
-            iconColor = const(colorResource(R.color.start_point)),
-        )
+        val startColor = colorResource(R.color.start_point)
+        SymbolLayer(id = "start-point", source = startSource) {
+            iconImage = locationIcon
+            iconOffset = locationIconOffset
+            iconColor = const(startColor)
+        }
 
         val endSource = rememberGeoJsonSource(GeoJsonData.Features(endPoint))
-        SymbolLayer(
-            id = "end-point",
-            source = endSource,
-            iconImage = locationIcon,
-            iconOffset = locationIconOffset,
-            iconColor = const(colorResource(R.color.end_point)),
-        )
+        val endColor = colorResource(R.color.end_point)
+        SymbolLayer(id = "end-point", source = endSource) {
+            iconImage = locationIcon
+            iconOffset = locationIconOffset
+            iconColor = const(endColor)
+        }
     }
 
     LaunchedEffect(trackSvg) {
         val boundingBox = trackSvg.bounds.toMapLibreBoundingBox()
-        mapState.setCameraPosition(
-            mapState.cameraForBounds(
-                boundingBox,
-                fit = CameraFit(
-                    fitPadding = DpPadding(32.dp, 32.dp, 32.dp, 32.dp)
-                )
+        mapState.cameraForBounds(
+            boundingBox,
+            fit = CameraFit(
+                margin = DpPadding(32.dp, 32.dp, 32.dp, 32.dp)
             )
-        )
+        )?.let { mapState.moveCamera(it.toCameraUpdate()) }
     }
 
-    val baseInteractions = if (allowInteractions) MapInteractions.Standard else MapInteractions.None
     MaplibreMap(
         state = mapState,
-        interactions = MapInteractions(from = baseInteractions) {
-            callbacks {
-                click { onEvent { _ -> onClick() } }
-            }
+        gestureOptions = if (allowInteractions) GestureOptions.Standard else GestureOptions.None,
+        interactions = MapInteractions {
+            this.onClick { _ -> onClick() }
         },
         modifier = Modifier
             .sharedElement(SharedContentKey.Map)
@@ -150,13 +143,13 @@ fun Map(
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .padding(MapOverlay.Spacing),
         ) {
-            DisappearingScaleBar(
-                metersPerDp = { mapState.viewport?.metersPerDpAtCenter ?: 0.0 },
+            BasicDisappearingScaleBar(
+                metersPerDp = { mapState.viewport?.metersPerDpAtCenter() ?: 0.0 },
                 zoom = { mapState.cameraPosition.zoom },
                 modifier = Modifier.align(Alignment.TopStart),
             )
 
-            DisappearingCompassButton(modifier = Modifier.align(Alignment.TopEnd))
+            BasicDisappearingCompassButton(modifier = Modifier.align(Alignment.TopEnd))
         }
     }
 }

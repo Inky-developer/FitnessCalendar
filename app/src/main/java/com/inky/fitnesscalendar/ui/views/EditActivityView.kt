@@ -40,6 +40,7 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.contentColorFor
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
@@ -412,7 +413,11 @@ fun NewActivity(
                     selectionLabel = editState.intensity?.value?.toString()
                 ) {
                     Slider(
-                        value = editState.intensity?.value?.toFloat() ?: -1f,
+                        state = rememberSliderState(
+                            value = editState.intensity?.value?.toFloat() ?: -1f,
+                            steps = 10,
+                            trackRange = -1f..10f
+                        ),
                         onValueChange = {
                             onState(
                                 editState.copy(
@@ -424,8 +429,6 @@ fun NewActivity(
                                 )
                             )
                         },
-                        steps = 10,
-                        valueRange = -1f..10f
                     )
                 }
             }
