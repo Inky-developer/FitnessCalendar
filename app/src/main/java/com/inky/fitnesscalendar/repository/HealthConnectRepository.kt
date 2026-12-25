@@ -11,6 +11,7 @@ import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.rememberPermissionState
 import com.inky.fitnesscalendar.db.entities.Steps
 import com.inky.fitnesscalendar.preferences.Preference
+import com.inky.fitnesscalendar.util.getDeviceId
 import com.inky.fitnesscalendar.util.result.Raises
 import com.inky.fitnesscalendar.util.result.TypedResult
 import com.inky.fitnesscalendar.util.result.asErr
@@ -58,6 +59,7 @@ class HealthConnectRepository @Inject constructor(
     context(_: Raises<HealthConnectError>)
     private suspend fun aggregate(): List<Steps> {
         val healthConnect = healthConnectClient()
+        val deviceId = getDeviceId(context)
 
         return healthConnect.aggregateGroupByDuration(
             AggregateGroupByDurationRequest(
@@ -70,7 +72,7 @@ class HealthConnectRepository @Inject constructor(
         ).mapNotNull { row ->
             val startTime = LocalDateTime.ofInstant(row.startTime, row.zoneOffset)
             val steps = row.result[StepsRecord.COUNT_TOTAL] ?: return@mapNotNull null
-            Steps(dateTime = startTime, steps = steps.toInt())
+            Steps(dateTime = startTime, steps = steps.toInt(), deviceId = deviceId)
         }
     }
 

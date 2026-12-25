@@ -7,16 +7,18 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 
 @Entity(
-    primaryKeys = ["day", "frame"],
+    primaryKeys = ["day", "frame", "device_id"],
 )
 data class Steps(
     @ColumnInfo(name = "day") val day: EpochDay,
     @ColumnInfo(name = "frame") val frame: Int,
+    @ColumnInfo(name = "device_id") val deviceId: String,
     @ColumnInfo(name = "steps") val steps: Int,
 ) {
-    constructor(dateTime: LocalDateTime, steps: Int) : this(
+    constructor(dateTime: LocalDateTime, deviceId: String, steps: Int) : this(
         day = EpochDay(dateTime.toLocalDate().toEpochDay()),
         frame = frameAt(dateTime.toLocalTime()),
+        deviceId = deviceId,
         steps = steps
     )
 

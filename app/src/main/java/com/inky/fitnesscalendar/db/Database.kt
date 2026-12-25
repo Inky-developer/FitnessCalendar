@@ -32,7 +32,7 @@ import com.inky.fitnesscalendar.util.DATABASE_NAME
 private const val TAG = "Database"
 
 @Database(
-    version = 42,
+    version = 43,
     entities = [
         Activity::class,
         Recording::class,
@@ -123,7 +123,8 @@ abstract class AppDatabase : RoomDatabase() {
                     MIGRATION_24_25,
                     MIGRATION_26_27,
                     MIGRATION_27_28,
-                    MIGRATION_36_37
+                    MIGRATION_36_37,
+                    Migration42To43(context)
                 )
                 .addCallback(object : Callback() {
                     override fun onCreate(db: SupportSQLiteDatabase) {

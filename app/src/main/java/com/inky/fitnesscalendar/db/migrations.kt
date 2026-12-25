@@ -1,5 +1,6 @@
 package com.inky.fitnesscalendar.db
 
+import android.content.Context
 import androidx.annotation.ColorRes
 import androidx.room.DeleteColumn
 import androidx.room.RenameColumn
@@ -9,6 +10,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.inky.fitnesscalendar.R
 import com.inky.fitnesscalendar.data.ActivityCategory
 import com.inky.fitnesscalendar.data.ContentColor
+import com.inky.fitnesscalendar.util.getDeviceId
+import kotlinx.coroutines.runBlocking
 
 val MIGRATION_1_2 = object : Migration(1, 2) {
     override fun migrate(db: SupportSQLiteDatabase) {
@@ -274,3 +277,18 @@ val MIGRATION_36_37 = object : Migration(36, 37) {
 
 @DeleteColumn(tableName = "Activity", columnName = "image_name")
 class Migration37To38Spec : AutoMigrationSpec
+
+class Migration42To43(private val context: Context) : Migration(42, 43) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        val deviceId = runBlocking { getDeviceId(context) }
+
+        db.execSQL("CREATE TABLE tempSteps AS SELECT day, frame, steps FROM Steps")
+        db.execSQL("DROP TABLE Steps")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `Steps` (`day` INTEGER NOT NULL, `frame` INTEGER NOT NULL, `device_id` TEXT NOT NULL, `steps` INTEGER NOT NULL, PRIMARY KEY(`day`, `frame`, `device_id`))")
+        db.execSQL(
+            "INSERT INTO Steps (day, frame, device_id, steps) SELECT day, frame, ?, steps FROM tempSteps",
+            arrayOf<Any>(deviceId)
+        )
+        db.execSQL("DROP TABLE tempSteps")
+    }
+}

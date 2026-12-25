@@ -53,9 +53,6 @@ interface DayDao {
         }
     }
 
-    @Query("SELECT * FROM Steps where day = :day AND frame = :frame")
-    suspend fun stepsAt(day: EpochDay, frame: Int): Steps?
-
     @Upsert
     suspend fun upsertSteps(steps: List<Steps>)
 

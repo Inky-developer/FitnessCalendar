@@ -20,6 +20,8 @@ const val IMAGES_DIR = "activity_images"
 const val SHARED_MEDIA_DIR = "shared_media_cache"
 const val SHARED_TRACKS_DIR = "shared_tracks_cache"
 
+const val DEVICE_ID_FILE = "device_id"
+
 // Support for VACUUM INTO was added at sqlite 3.28,
 // which is supported at android sdk version 30 (Android 11) and higher
 const val SDK_MIN_VERSION_FOR_SQLITE_VACUUM = 30
