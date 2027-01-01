@@ -29,15 +29,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inky.fitnesscalendar.R
+import com.inky.fitnesscalendar.preferences.Preference
 import com.inky.fitnesscalendar.ui.views.Views
 
 
-val selectableViews = listOf(
+@Composable
+fun selectableViews(): List<Views> = listOfNotNull(
     Views.Home,
     Views.DayView(),
     Views.ActivityLog(),
     Views.Statistics(),
-    Views.DayStatistics,
+    Views.DayStatistics.takeIf { Preference.PREF_TRACK_STEPS.current },
     Views.Settings
 )
 
@@ -88,7 +90,7 @@ fun NavigationDrawer(
                 ) {
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    for (view in selectableViews) {
+                    for (view in selectableViews()) {
                         NavigationDrawerItem(
                             label = { Text(stringResource(view.nameId)) },
                             selected = currentView != null && currentView::class == view::class,

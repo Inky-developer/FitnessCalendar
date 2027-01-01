@@ -112,7 +112,6 @@ fun App(viewModel: BaseViewModel = hiltViewModel()) {
 }
 
 @Composable
-@OptIn(ExperimentalSharedTransitionApi::class)
 context(app: AppRepository)
 private fun AppNavigation(
     navController: NavHostController,
