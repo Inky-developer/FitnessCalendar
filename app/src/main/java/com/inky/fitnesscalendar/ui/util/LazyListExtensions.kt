@@ -74,6 +74,12 @@ fun CollapsibleStickyHeader(
     // that it can actually move out of the view once the next sticky header arrives
     val headerOffset = (-(layout?.offset ?: 0)).coerceIn(0, bodyHeight)
 
+    val croppedShape = CroppedShape(
+        shape,
+        headerOffset,
+        (layout?.coverPx ?: 0).coerceAtMost(bodyHeight - headerOffset)
+    )
+
     Column(
         modifier = Modifier
             .padding(padding)
@@ -83,11 +89,7 @@ fun CollapsibleStickyHeader(
                 // So the bottom part must be cut by the amount the body is moved
                 // and the upper part must be moved down by the amount the header is moved
                 clip = true
-                this.shape = CroppedShape(
-                    shape,
-                    headerOffset,
-                    (layout?.coverPx ?: 0).coerceAtMost(bodyHeight - headerOffset)
-                )
+                this.shape = croppedShape
             }
             .then(modifier)
     ) {
