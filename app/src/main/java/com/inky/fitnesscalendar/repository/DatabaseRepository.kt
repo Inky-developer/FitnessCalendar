@@ -28,6 +28,8 @@ import com.inky.fitnesscalendar.db.entities.Track
 import com.inky.fitnesscalendar.db.generateSampleActivities
 import com.inky.fitnesscalendar.util.Ordering
 import com.inky.fitnesscalendar.util.toEpochDay
+import com.inky.fitnesscalendar.view_model.statistics.GroupedSteps
+import com.inky.fitnesscalendar.view_model.statistics.Period
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -202,6 +204,13 @@ class DatabaseRepository @Inject constructor(
 
     suspend fun recordSteps(stepsEntries: List<Steps>) {
         dayDao.upsertSteps(stepsEntries)
+    }
+
+    suspend fun getStepsByPeriod(period: Period): List<GroupedSteps> = when (period) {
+        Period.Day -> dayDao.groupStepsByDay()
+        Period.Month -> dayDao.groupStepsMonth()
+        Period.Year -> dayDao.groupStepsByYear()
+        Period.Week -> dayDao.groupStepsByWeek()
     }
 
     fun getPlace(id: Int) = placeDao.get(id)

@@ -45,6 +45,7 @@ import com.inky.fitnesscalendar.ui.util.localDatabaseValues
 import com.inky.fitnesscalendar.ui.views.ActivityEditState
 import com.inky.fitnesscalendar.ui.views.ActivityLog
 import com.inky.fitnesscalendar.ui.views.ActivityShareView
+import com.inky.fitnesscalendar.ui.views.DayStatisticsView
 import com.inky.fitnesscalendar.ui.views.DayView
 import com.inky.fitnesscalendar.ui.views.EditDayDialog
 import com.inky.fitnesscalendar.ui.views.FilterView
@@ -398,6 +399,14 @@ private fun AppNavigation(
                             navController.navigate(Views.ActivityLog(it.uid))
                         },
                     )
+                }
+            }
+            composable<Views.DayStatistics> { backStackEntry ->
+                val route: Views.Statistics = backStackEntry.toRoute()
+                onCurrentView(route)
+
+                ProvideSharedContent(sharedContentScope = this@SharedTransitionLayout) {
+                    DayStatisticsView(onOpenDrawer = openDrawer)
                 }
             }
             settingsDestination(

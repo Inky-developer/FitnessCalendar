@@ -86,7 +86,7 @@ enum class Period(
         Year -> LocalDateRange.yearOf(date)
     }
 
-    private fun format(date: LocalDate, today: LocalDate) = when (this) {
+    fun format(date: LocalDate, today: LocalDate): String = when (this) {
         Day -> formatRelativeDay(date, today)
         Week -> date.format(dateFormatter)
         Month -> formatRelativeMonth(date, today)
@@ -106,7 +106,7 @@ enum class Period(
 
     private fun formatRelativeMonth(date: LocalDate, today: LocalDate): String {
         val locale = Locale.getDefault()
-        val skeleton = if (date.year == today.year) "MMM" else "MMMyy"
+        val skeleton = if (today.minusMonths(12).isBefore(date)) "MMM" else "MMMyy"
         val pattern = DateFormat.getBestDateTimePattern(locale, skeleton)
         return date.format(DateTimeFormatter.ofPattern(pattern, locale))
     }

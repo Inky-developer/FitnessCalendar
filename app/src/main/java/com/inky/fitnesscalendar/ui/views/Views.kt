@@ -116,4 +116,9 @@ sealed class Views : Parcelable {
 
         val initialPeriod get() = primitiveInitialPeriod?.let { Period.valueOf(it) }
     }
+
+    @Serializable
+    data object DayStatistics : Views() {
+        override val nameId get() = R.string.days
+    }
 }

@@ -1,5 +1,6 @@
 # Unreleased
 
+- Add step statistics
 - Optionally track steps
 - Compress images for smaller app data size. Existing images are not updated.
 

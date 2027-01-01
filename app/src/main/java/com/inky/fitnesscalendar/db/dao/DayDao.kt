@@ -12,6 +12,7 @@ import com.inky.fitnesscalendar.data.ImageName
 import com.inky.fitnesscalendar.db.entities.Day
 import com.inky.fitnesscalendar.db.entities.RichDay
 import com.inky.fitnesscalendar.db.entities.Steps
+import com.inky.fitnesscalendar.view_model.statistics.GroupedSteps
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -55,6 +56,18 @@ interface DayDao {
 
     @Upsert
     suspend fun upsertSteps(steps: List<Steps>)
+
+    @Query("SELECT SUM(steps) AS totalSteps, day AS period FROM Steps GROUP BY period ORDER BY period")
+    suspend fun groupStepsByDay(): List<GroupedSteps>
+
+    @Query("SELECT SUM(steps) as totalSteps, (day - (day + 3) % 7) AS period FROM Steps GROUP BY period ORDER BY period")
+    suspend fun groupStepsByWeek(): List<GroupedSteps>
+
+    @Query("SELECT SUM(steps) AS totalSteps, CAST(strftime('%s', day * 86400, 'unixepoch', 'start of month') AS INTEGER) / 86400 AS period FROM Steps GROUP BY period ORDER BY period")
+    suspend fun groupStepsMonth(): List<GroupedSteps>
+
+    @Query("SELECT SUM(steps) AS totalSteps, CAST(strftime('%s', day * 86400, 'unixepoch', 'start of year') AS INTEGER) / 86400 AS period FROM Steps GROUP BY period ORDER BY period")
+    suspend fun groupStepsByYear(): List<GroupedSteps>
 
     @Upsert
     suspend fun internalUpsert(day: Day)
